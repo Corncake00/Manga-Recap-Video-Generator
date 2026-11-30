@@ -1,0 +1,69 @@
+"""Global configuration and defaults for manga-recap-pipeline."""
+
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+# ── Paths ──────────────────────────────────────────────────────────────────────
+BASE_DIR = Path(__file__).parent
+CACHE_DIR = BASE_DIR / "cache"
+PANELS_DIR = CACHE_DIR / "panels"
+AUDIO_DIR = CACHE_DIR / "audio"
+SCRIPTS_DIR = CACHE_DIR / "scripts"
+TTS_CACHE_DIR = CACHE_DIR / "tts_cache"  # Persistent — survives pipeline cleanup
+OUTPUT_DIR = BASE_DIR / "output"
+PRESETS_DIR = BASE_DIR / "presets"
+
+# Ensure directories exist
+for d in [PANELS_DIR, AUDIO_DIR, SCRIPTS_DIR, TTS_CACHE_DIR, OUTPUT_DIR]:
+    d.mkdir(parents=True, exist_ok=True)
+
+# ── MangaDex API ───────────────────────────────────────────────────────────────
+MANGADEX_API_BASE = "https://api.mangadex.org"
+MANGADEX_CDN_BASE = "https://uploads.mangadex.org"
+MANGADEX_RATE_LIMIT_DELAY = 0.25  # seconds between API calls
+
+# ── Scraper ────────────────────────────────────────────────────────────────────
+DEFAULT_CHAPTER_RANGE = (1, 3)  # chapters 1-3 to avoid spoilers
+MAX_PANELS_TO_DOWNLOAD = 50     # per chapter, before scoring
+TARGET_PANEL_COUNT = 16         # panels selected for final video
+
+# ── Script Generation ──────────────────────────────────────────────────────────
+OLLAMA_MODEL = "llama3:latest"
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
+SCRIPT_TARGET_WORDS = (100, 130)  # min, max word count for ~35s
+SCRIPT_RETRIES = 3                # generate N scripts, pick best
+
+# ── TTS ────────────────────────────────────────────────────────────────────────
+ELEVENLABS_API_KEY = os.environ.get("ELEVENLABS_API_KEY")
+ELEVENLABS_API_KEY_BACKUP = os.environ.get("ELEVENLABS_API_KEY_BACKUP")
+ELEVENLABS_API_KEY_BACKUP_2 = os.environ.get("ELEVENLABS_API_KEY_BACKUP_2")
+ELEVENLABS_MODEL = os.environ.get("ELEVENLABS_MODEL", "eleven_flash_v2_5")
+TTS_VOICE = "Adam"
+TTS_HOOK_PAUSE_MS = 500   # pause after hook sentence
+TTS_BEAT_PAUSE_MS = 300   # pause at [BEAT] markers
+
+# TTS provider: 'elevenlabs' (default) or 'edge-tts' (free, Microsoft Azure Neural Voices)
+# Set TTS_PROVIDER=edge-tts in .env to always skip ElevenLabs and save credits.
+TTS_PROVIDER = os.environ.get("TTS_PROVIDER", "elevenlabs")
+
+# ── Subtitles ──────────────────────────────────────────────────────────────────
+WHISPER_MODEL = "base"           # faster-whisper model size
+SUBTITLE_WORDS_PER_CHUNK = 1     # one word at a time
+SUBTITLE_FONT = "Impact"
+SUBTITLE_FONT_SIZE = 92
+SUBTITLE_PRIMARY_COLOR = "&H00FFFFFF"   # White (ASS format BGR)
+SUBTITLE_OUTLINE_COLOR = "&H00000000"   # black outline
+SUBTITLE_OUTLINE_WIDTH = 4
+
+# ── Video ──────────────────────────────────────────────────────────────────────
+VIDEO_WIDTH = 1080
+VIDEO_HEIGHT = 1920
+VIDEO_FPS = 30
+VIDEO_CODEC = "libx264"
+VIDEO_PRESET = "medium"   # encoding speed/quality tradeoff
+VIDEO_CRF = 18            # quality (lower = better, 18 = visually lossless)
+
